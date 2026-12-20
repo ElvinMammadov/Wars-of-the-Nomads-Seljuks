@@ -113,7 +113,7 @@ namespace WarsOfTheNomads
         public RaidState Raid { get; private set; }
         int marketShut;
         public bool MarketOpen => marketShut == 0;
-        public bool Busy => ClaimPending || Raid == RaidState.InBattle;
+        public bool Busy => ClaimPending || Raid == RaidState.InBattle || Contesting != null;
         public bool CanRaid => !Complete && !Busy && Raid == RaidState.Ready && MountedSquads > 0 && (Current == Season.Summer || Current == Season.Autumn);
         public bool BeginRaid()
         {
@@ -129,6 +129,29 @@ namespace WarsOfTheNomads
             marketShut = RaidShutSeasons; Raid = RaidState.Done;
             if (Order == Destination.TownMarket) Order = null;
             return true;
+        }
+        // Regions of the map. The camp may contest one in reach by supplying a march and winning a field battle; a taken
+        // region joins the following with an empty local account. One march a season; the supplies are spent either way.
+        public const int ContestGrain = 2;
+        readonly System.Collections.Generic.HashSet<string> captured = new System.Collections.Generic.HashSet<string>();
+        bool contestedThisSeason;
+        public string Contesting { get; private set; }
+        public int RegionsHeld => captured.Count;
+        public bool Holds(string region) => region != null && captured.Contains(region);
+        public bool ContestedThisSeason => contestedThisSeason;
+        public bool CanContest(string region, bool inReach) => !string.IsNullOrWhiteSpace(region) && inReach && !captured.Contains(region)
+            && !Complete && !Busy && !contestedThisSeason && MountedSquads > 0 && Stores.Grain >= ContestGrain;
+        public bool BeginContest(string region, bool inReach)
+        {
+            if (!CanContest(region, inReach)) return false;
+            Stores = new Supplies(Stores.Grain - ContestGrain, Stores.Herd); Contesting = region; return true;
+        }
+        public bool FinishContest(BattleOutcome result, int survivors)
+        {
+            if (Contesting == null || result == BattleOutcome.InPlay || !Enum.IsDefined(typeof(BattleOutcome), result) || survivors < 0 || survivors > BannerBattle.PerSide) return false;
+            MountedSquads = Math.Min(MountedSquads, survivors);
+            if (result == BattleOutcome.Victory) { captured.Add(Contesting); holdings[Contesting] = (0, 0); }
+            contestedThisSeason = true; Contesting = null; return true;
         }
         public bool TryGetHolding(string place,out (int grain,int dinars) balance) => holdings.TryGetValue(place,out balance);
         public void RecordHolding(string place,int grain,int dinars){if(string.IsNullOrWhiteSpace(place)||grain<0||dinars<0)throw new ArgumentException("Invalid holding");holdings[place]=(grain,dinars);}
@@ -181,7 +204,7 @@ namespace WarsOfTheNomads
             LastTurn = new TurnReceipt(Current, Describe(site), Stores, after, TravelGrain(site), shortfall, dinars);
             Stores = after; Dinars += dinars;
             if (marketShut > 0) marketShut--;
-            raisedThisSeason = false;
+            raisedThisSeason = false; contestedThisSeason = false;
             CampLocation = Order; Order = null;
             if (Current == Season.Winter) Complete = true;
             else { Current++; if(Current==Season.Summer && Claim==PastureClaim.Unseen) Claim=PastureClaim.Offered; }

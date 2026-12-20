@@ -85,11 +85,28 @@ static class Program
         t=Reach(River,River);Check(t.BeginRaid() && t.FinishRaid(BattleOutcome.Defeat,3),"Autumn raid");t.Select(River);t.EndSeason();Check(t.Current==Season.Winter && !t.MarketOpen,"Autumn raid shuts the winter market");
         Console.WriteLine("PASS: camp yurts, seasonal output, lower rations, recruiting, one raid a year, plunder and the market shutting and reopening.");
     }
+    static void RegionChecks()
+    {
+        var t = new CampTurn();
+        Check(!t.CanContest("Nasa",false) && !t.BeginContest("Nasa",false) && !t.CanContest(null,true),"Out of reach or unnamed");
+        Check(t.BeginContest("Nasa",true) && t.Stores.Grain==6-CampTurn.ContestGrain && t.Busy && !t.BeginContest("Rayy",true),"A march spends supplies, one at a time");
+        t.Select(Destination.RiverMeadow);
+        Check(!t.EndSeason() && !t.FinishContest(BattleOutcome.InPlay,2) && !t.FinishContest(BattleOutcome.Victory,BannerBattle.PerSide+1),"Frozen until a valid result");
+        Check(t.FinishContest(BattleOutcome.Victory,2) && t.Holds("Nasa") && t.RegionsHeld==1 && t.MountedSquads==2 && !t.Busy && t.TryGetHolding("Nasa",out var account) && account.grain==0 && account.dinars==0,"Victory takes the region");
+        Check(!t.CanContest("Rayy",true) && !t.CanContest("Nasa",true) && !t.FinishContest(BattleOutcome.Victory,2),"One march a season, and never an owned region");
+        t.Select(Destination.RiverMeadow);Check(t.EndSeason() && t.ClaimPending && !t.CanContest("Rayy",true) && t.YieldPasture() && t.CanContest("Rayy",true),"A pending dispute blocks a march; next season allows another");
+        var lost = new CampTurn();
+        Check(lost.BeginContest("Nasa",true) && lost.FinishContest(BattleOutcome.Defeat,0) && !lost.Holds("Nasa") && lost.MountedSquads==0 && lost.Stores.Grain==4 && !lost.CanContest("Rayy",true),"Defeat loses squads and the region stays foreign");
+        var draw = new CampTurn();
+        Check(draw.BeginContest("Nasa",true) && draw.FinishContest(BattleOutcome.Draw,3) && !draw.Holds("Nasa") && draw.Stores.Grain==4 && draw.ContestedThisSeason,"A draw holds nothing and still spends the march");
+        Console.WriteLine("PASS: contesting regions, supplies for the march, one a season, victory joins the following.");
+    }
     static void Main()
     {
         BattleChecks.Run();
         ClaimChecks();
         EconomyChecks();
+        RegionChecks();
         var spring = new[] { new Supplies(4,8), new Supplies(5,7), new Supplies(10,4) };
         var summer = new[] { new Supplies(-2,4), new Supplies(0,2), new Supplies(3,-1) };
         int routes = 0, shortages = 0, covered = 0;

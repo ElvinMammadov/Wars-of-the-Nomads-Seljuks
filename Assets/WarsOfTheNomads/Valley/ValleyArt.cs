@@ -27,7 +27,13 @@ namespace WarsOfTheNomads
             for(int i=0;i<9;i++){var p=new Vector3(Rand(2,4.8f),0,Rand(3,7));m.Solid(p+Vector3.up*.18f,new Vector3(.53f,.44f,.73f),0xe4ddbe);m.Solid(p+new Vector3(0,.29f,-.36f),new Vector3(.27f,.28f,.30f),0x584e42);foreach(float x in new[]{-.15f,.15f})foreach(float z in new[]{-.19f,.19f})m.Box(p+new Vector3(x,0,z),new Vector3(.08f,.25f,.08f),0x605549);}
             for(int i=0;i<6;i++){float a=i*Mathf.PI/3;m.Solid(new Vector3(-4+.45f*Mathf.Cos(a),0,-1+.45f*Mathf.Sin(a)),Vector3.one*.32f,0x766e5d);}m.Ring(new Vector3(-4,.05f,-1),.27f,.27f,.05f,.55f,0xf4aa5c,7);
         }
-        void BuildRider(int i){uint coat=(uint)(i%2==0?0x885638:0x695041);var b=new ValleyMesh();b.Solid(new Vector3(0,.67f,0),new Vector3(.60f,.55f,1.38f),coat);b.Solid(new Vector3(0,1,.47f),new Vector3(.37f,.58f,.48f),coat,.2f);b.Solid(new Vector3(0,1.42f,.77f),new Vector3(.30f,.30f,.55f),coat);foreach(float x in new[]{-.1f,.1f})b.Ring(new Vector3(x,1.68f,.69f),.066f,.065f,0,.16f,coat,4);b.Solid(new Vector3(0,.55f,-.68f),new Vector3(.21f,.45f,.23f),0x433b31);b.Box(new Vector3(0,1.12f,-.08f),new Vector3(.65f,.13f,.57f),0xbd8053);
+        // The three archers are the exported Blender model when it is present; retainers stay code-built.
+        static GameObject archerModel; static bool archerLoaded;
+        readonly Animator[] archers=new Animator[5];
+        static GameObject ArcherModel(){if(!archerLoaded){archerLoaded=true;archerModel=Resources.Load<GameObject>("HorseArcher");}return archerModel;}
+        // Cross-fades to a named clip once; seed staggers the start so squads do not move in lockstep.
+        internal static void Play(Animator a,string state,int seed){if(a.GetCurrentAnimatorStateInfo(0).IsName(state)||a.GetNextAnimatorStateInfo(0).IsName(state))return;a.CrossFadeInFixedTime(state,.2f,0,(seed*.37f)%.8f);}
+        void BuildRider(int i){if(i<3&&ArcherModel()!=null){archers[i]=Object.Instantiate(archerModel,mounts[i],false).GetComponent<Animator>();return;}uint coat=(uint)(i%2==0?0x885638:0x695041);var b=new ValleyMesh();b.Solid(new Vector3(0,.67f,0),new Vector3(.60f,.55f,1.38f),coat);b.Solid(new Vector3(0,1,.47f),new Vector3(.37f,.58f,.48f),coat,.2f);b.Solid(new Vector3(0,1.42f,.77f),new Vector3(.30f,.30f,.55f),coat);foreach(float x in new[]{-.1f,.1f})b.Ring(new Vector3(x,1.68f,.69f),.066f,.065f,0,.16f,coat,4);b.Solid(new Vector3(0,.55f,-.68f),new Vector3(.21f,.45f,.23f),0x433b31);b.Box(new Vector3(0,1.12f,-.08f),new Vector3(.65f,.13f,.57f),0xbd8053);
             // Saddle cloth, mane, cheek straps and muzzle give the mounts a readable profile.
             b.Ring(new Vector3(0,1.075f,-.08f),.34f,.43f,.93f,.08f,i%2==0?0x984e3au:0x455973u);b.Ring(new Vector3(0,1.10f,-.08f),.343f,.435f,1,.022f,0xdbbd7f);
             b.Stroke(new Vector3(0,1.24f,.23f),new Vector3(0,1.65f,.63f),.077f,0x4c3b30);
@@ -39,7 +45,7 @@ namespace WarsOfTheNomads
         public Transform CopyMount(int index, Transform parent){return Object.Instantiate(mounts[index],parent,false);}
         public Material Paint => mat;
         public void GroundRiders(){for(int i=0;i<mounts.Length;i++){var p=mounts[i].position;p.y=KhorasanGround.Height(p.x,p.z);mounts[i].position=p;}}
-        public void Animate(float cycle,bool moving){for(int i=0;i<5;i++){float phase=cycle+i*.78f;bodies[i].localPosition=Vector3.up*(moving?.035f*Mathf.Abs(Mathf.Sin(phase)):0);for(int j=0;j<4;j++)legs[i,j].localRotation=Quaternion.Euler(moving?22*Mathf.Sin(phase+(j==0||j==3?0:Mathf.PI)):0,0,0);}}
+        public void Animate(float cycle,bool moving){for(int i=0;i<5;i++){if(archers[i]!=null){Play(archers[i],moving?"Gallop":"Idle",i);continue;}float phase=cycle+i*.78f;bodies[i].localPosition=Vector3.up*(moving?.035f*Mathf.Abs(Mathf.Sin(phase)):0);for(int j=0;j<4;j++)legs[i,j].localRotation=Quaternion.Euler(moving?22*Mathf.Sin(phase+(j==0||j==3?0:Mathf.PI)):0,0,0);}}
         public void Dispose(){foreach(var mesh in owned)Object.Destroy(mesh);Object.Destroy(mat);}
     }
 }

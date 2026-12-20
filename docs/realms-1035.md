@@ -4,9 +4,11 @@ The map's borders show who held what on about **1 May 1035 (AH 426)**: Harun of 
 
 ## How the borders are drawn
 
-These states had no surveyed frontiers. `Assets/WarsOfTheNomads/Campaign/UI/Realms1035.cs` lists the towns each realm held, and the map gives every point of land to the realm of the nearest listed town. The lines are therefore midpoints between towns, not recorded boundaries: they ignore mountains, rivers and deserts, and a realm with few listed towns can look larger or smaller than it was. Steppe and desert that no state ruled are left uncoloured.
+These states had no surveyed frontiers. `Assets/WarsOfTheNomads/Campaign/UI/Realms1035.cs` lists the towns each realm held. Every town is a **region** with its own city marker, and the map gives every point of land to the region of the nearest listed town. Region edges are therefore midpoints between towns, not recorded boundaries: they ignore mountains, rivers and deserts, and a realm with few listed towns can look larger or smaller than it was. Steppe and desert that no state ruled are left uncoloured.
 
-Town coordinates are rounded modern positions of the sites, entered from memory and not checked one by one.
+A thin line separates regions. A heavier line separates countries, drawn on each side in that country's own colour; the colours are chosen to differ from each other. When the Seljuk following wins a region, that region changes owner and the map repaints in the Seljuk colour.
+
+Town names and coordinates are rounded modern positions of the sites, entered from memory and not checked one by one. Names were assigned to the coordinates by hand; where a site is uncertain it is listed below under its realm's confidence. Trade and stock for all but eight long-standing sites are placeholders.
 
 ## Realms, rulers and confidence
 
@@ -38,6 +40,26 @@ Town coordinates are rounded modern positions of the sites, entered from memory 
 | Sallarids | A son of Ibrahim II | Sarjahan, Shamiran | Tributary to the Ghaznavids | Low to medium |
 
 Unruled land on the map: the Turkmen and Oghuz steppe around the Balkhan mountains, the Karakum, the Kipchak steppe north of Transoxiana, the Great Kavir, the Lut and the Syrian desert.
+
+## Region names and what was checked
+
+Every town on the map is a region with a city marker, and the names were matched to coordinates by hand. Only the names below were checked against sources; the rest come from general knowledge of the period and have **not** been checked one by one. A name is no proof the realm held the town on 1 May 1035.
+
+| Name on the map | Finding | Action |
+|---|---|---|
+| Nasa, Dihistan, Farava | Mas'ud ceded all three to Toghrul, Chaghri and Yabghu in 1035 ([Iranica, Dehestan](https://iranicaonline.org/articles/dehestan)). | Kept; Ghaznavid on 1 May. |
+| Bayhaq | The medieval region whose towns were Sabzavar and Khosrowjerd ([Iranica, Bayhaq](https://www.iranicaonline.org/articles/bayhaq)). | Was "Sabzevar"; renamed. |
+| Marw al-Rudh | The medieval city near Bala Murghab, in Gharjistan ([Wikipedia, Bala Murghab](https://en.wikipedia.org/wiki/Bala_Murghab)). | Was "Badghis", a district; renamed. |
+| Fasa | A town of Fars. Istakhr had been declining since Shiraz became the seat and was abandoned in the 11th century ([Wikipedia, Istakhr](https://en.wikipedia.org/wiki/Istakhr)). | Was "Istakhr"; replaced. Fasa is from general knowledge. |
+| Erzincan | Called Keltzene in Greek, a district name ([Wikipedia, Erzincan](https://en.wikipedia.org/wiki/Erzincan)). | Was "Keltzene"; renamed. |
+| Samshvilde, Uplistsikhe, Tskhumi | Lori fortress is dated between 1005 and 1065 by different sources, and one says the kingdom's capital moved to it from Samshvilde ([Armeniapedia](https://armeniapedia.org/wiki/Lori_Berd), [Wikipedia](https://www.wikipedia.org/wiki/Lori_Fortress)). Kartli and Abkhazia are regions, not cities. | "Lori", "Kartli" and "Abkhazia" replaced; the new names are from general knowledge, medium confidence. |
+| Kapan | Capital of the kingdom of Syunik through the 11th century until 1103 ([Wikipedia](https://en.wikipedia.org/wiki/Kingdom_of_Syunik)). | Kept. |
+| Telavi | Capital of Kvirike III ([Wikipedia](https://en.wikipedia.org/wiki/Kvirike_III_of_Kakheti)). | Kept. |
+| Gurganj, Kath, Hazarasp, Khiva | Kath, Gurganj and Hazarasp were Khwarazm's main cities; Khiva was a minor place, first recorded in 10th-century accounts. | Kept; Khiva is a small town. |
+| Baku | Shamakhi was the Shirvanshah capital until the move to Baku after 1191 ([Wikipedia, Shirvanshahs](https://en.wikipedia.org/wiki/Shirvanshahs)). Baku was a minor port. | Kept as a minor city. |
+| Ghur | A highland region; Firuzkuh, its later seat, dates from the 12th century ([Iranica, Firuzkuh](https://www.iranicaonline.org/articles/firuzkuh/)). | Kept as a region marker. |
+| Zarand | A sizeable town in the 10th century, per al-Muqaddasi as summarized in [Iranica](https://www.iranicaonline.org/?p=11717). | Kept. |
+| Samtskhe, Hereti, Oltisi | Region or fort names. | Kept; not confirmed as cities. |
 
 ## Known weaknesses
 
