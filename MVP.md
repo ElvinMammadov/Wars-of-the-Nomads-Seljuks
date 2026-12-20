@@ -13,8 +13,8 @@ Build a single-player, landscape strategy game for iOS and Android. The campaign
 | A 3D camp with original yurt, sheep, tether and mounted rider meshes. Inspect a yurt, select the five-rider formation, pan, zoom and give ground orders. | Physical touch and readability sign-off for the valley; richer household activity, polished animation and bringing pasture decisions into the 3D world. |
 | Four seasons of grain, herd condition, travel and shortages. Four camp yurts that earn dinars or herd, lower winter rations or raise riders, one per season. | Yurts as buildings in the 3D camp; balancing of the placeholder costs and outputs. |
 | A mounted banner contest at Dry Pass, a one-time summer pasture dispute, and one caravan raid a year. Results, plunder and surviving squads carry into the same season. | Device playtest of the linked encounters; a caravan on the field; interruption recovery and weapon-specific animation. |
-| A regional map as 3D relief from real elevation and satellite colour, with woodland, eight cities at their real positions and the borders of 24 realms as of May 1035. | Rivers and roads; a smooth coastline; income for the other realms; touch sign-off for pan, zoom and hold. |
-| Deterministic rule checks for all 81 seasonal routes, yurts, recruiting and raids; a Unity batch compile; an iPhone 16 build installed and launched; an iPhone 18 Pro simulator build launched. | A signed-off physical touch playtest, Android device verification, Nishapur, save/resume, and a complete chapter build. |
+| A regional map as 3D relief from real elevation and satellite colour, baked per pixel with smooth coastlines and woodland, about 113 regions with a city each, and the borders of 24 realms as of May 1035, each country in its own colour. A prototype capture rule: win a Dry Pass battle to take a region in reach. | Rivers and roads; income from held regions and for the other realms; saving; balancing capture costs and rewards; touch sign-off for pan, zoom and hold. |
+| Deterministic rule checks for all 81 seasonal routes, yurts, recruiting and raids (the region-contest checks are written but not yet run); a Unity batch compile; an iPhone 16 build installed and launched; an iPhone 18 Pro simulator build launched. | A signed-off physical touch playtest, Android device verification, Nishapur, save/resume, and a complete chapter build. |
 
 The seasonal panel and formation markers are prototypes for testing rules. **They do not meet the visual acceptance criteria for the MVP.** The regional map and the 3D camp are the first screens built toward them; neither has passed a device playtest.
 
@@ -42,7 +42,13 @@ One fictional pasture dispute is enough. Pay for access, leave for another site,
 
 Use an explicit narrative jump from the 1035 playable year to Nishapur in 1038. The city is already inhabited. Show its gate, market and homes; give its notables a voice in the player's entry. Offer one investment: repair the market for income, or fund a garrison so the mobile camp is free to leave. Show the cost and completion time before confirmation.
 
-**Pass:** After one more city turn, the player can point to what changed, explain its value, and still find and move the camp. Finish with a short chapter recap, not a promise of an unbuilt conquest map.
+**Pass:** After one more city turn, the player can point to what changed, explain its value, and still find and move the camp. Finish with a short chapter recap that also lists any regions the following has taken. The player may take regions by the rule in step 5, but the chapter does not promise a conquest of the whole map.
+
+### 5. Take a region
+
+From the regional map, open the menu of a city within a march of the camp or of land already held and choose **Contest this region**. Show the cost (grain and the one march a season) and why it is unavailable when it is. A battle at Dry Pass decides it. Victory joins the region to the following, repaints it in the Seljuk colour and gives the city its own local account; defeat costs the lost squads and the grain and leaves the region foreign.
+
+**Pass:** Take one region and lose one fight. The map shows the new owner at once, the grain and squads match the receipt, a second march in the same season is refused with a reason, and a pending pasture dispute blocks marching. Close and reopen mid-battle without duplicating or losing the result. Saving taken regions is required before the mobile release candidate. Other realms do not act on their own in this MVP.
 
 ## Build order
 
@@ -59,4 +65,4 @@ Existing work: [setup #2](https://github.com/ElvinMammadov/Wars-of-the-Nomads-Se
 
 Anchor the opening in the Seljuk leaders’ search for pasture in 1035. Distinguish the reported entries into Nishapur in 1038 from the change in provincial power at Dandanqan in 1040. The player’s household, the dispute, prices and quarterly turns are inventions for play. See [Peacock on the early Seljuks](https://doi.org/10.1515/9780748638277-007) and [Iranica on Dandanqan](https://www.iranicaonline.org/articles/dandanqan/). Record place, date, uncertainty and usage rights for art references. A later court image is not a uniform for an ordinary rider in 1035.
 
-Use original or cleared assets, with matching scale, lighting and animation. Get approval before buying a pack. The regional map shows the lands from Baghdad to Bukhara for orientation; the playable chapter stays in Khorasan. Out of scope: multiplayer, real-time construction timers, a playable campaign across the whole Middle East, later dynasties, siege simulation, thousands of independently simulated soldiers, monetization and public store launch.
+Use original or cleared assets, with matching scale, lighting and animation. Get approval before buying a pack. The regional map shows the lands from Baghdad to Bukhara for orientation; the playable chapter stays in Khorasan. Out of scope: multiplayer, real-time construction timers, other realms that act on their own, take regions from the player or from each other, or form alliances, later dynasties, siege simulation, thousands of independently simulated soldiers, monetization and public store launch.

@@ -55,6 +55,15 @@ namespace WarsOfTheNomads
                     ? new BattlePanel(frame, done, true, $"Caravan taken: +{CampTurn.RaidGrain} grain, +{CampTurn.RaidDinars} dinars. The town shuts its market.", "The caravan escaped. The town shuts its market.")
                     : new BattlePanel(frame, done, claim);
             }
+            // A region taken in the field joins the following; the map repaints when it comes back.
+            void OpenContest(MapPlace place){
+                if(practice!=null||!atlas.BeginContest(place))return;
+                atlas.Hide();root.RemoveFromClassList("canvas");
+                practice=new BattlePanel(frame,(outcome,survivors)=>{
+                    turn.FinishContest(outcome,survivors);
+                    practice.Dispose();practice=null;Refresh();ShowAtlas();
+                },true,$"{place.Name} taken. It joins your following.",$"The defenders of {place.Name} held the field.");
+            }
             var practiceEntry = Action(header,"Practice battle",()=>OpenField(false));
             practiceEntry.style.minHeight = 42;
             Action enterValley = () => {
@@ -73,7 +82,7 @@ namespace WarsOfTheNomads
                 atlas.Hide();root.RemoveFromClassList("canvas");
                 if(place.IsCamp)valley=new CampValley(frame,()=> $"Grain {turn.Stores.Grain} · Herd condition {turn.Stores.Herd}",()=>{valley.Dispose();valley=null;ShowAtlas();},"Regional map");
                 else city=new CityVisit(frame,place,()=>{city.Dispose();city=null;ShowAtlas();});
-            },()=>{atlas.Hide();root.AddToClassList("canvas");header.style.display=content.style.display=DisplayStyle.Flex;Refresh();});
+            },()=>{atlas.Hide();root.AddToClassList("canvas");header.style.display=content.style.display=DisplayStyle.Flex;Refresh();},OpenContest);
             var map = Box(content,"map");
             Text(map,"KHORASAN  /  CAMPAIGN MAP","map-title");
             home = Text(map,"▲  Your camp","home");

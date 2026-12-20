@@ -15,17 +15,21 @@ namespace WarsOfTheNomads
         const float Squeeze = .804f, Lift = 20f / 111000f, Pitch = 55f, Near = 4.5f, Far = 14f, Skirt = .6f;
         const short Water = short.MinValue;
         const int MaxHoldings = 192, MaxRealms = 64; // Match RealmCompose.shader.
-        readonly GameObject world; readonly Camera cam; readonly Mesh mesh, woods; readonly Material mat, paint; readonly RenderTexture albedo;
+        readonly GameObject world; readonly Camera cam; readonly Mesh mesh, woods; readonly Material mat, paint, compose; readonly RenderTexture albedo;
+        readonly Texture ground; readonly Realm[] realms; readonly Region[] regions;
         readonly int w, h; readonly short[] metres;
         Vector3 focus; float distance = 11f;
+        // How far the camera stands off: pins use it to decide how much to show.
+        public float Distance => distance;
         public bool Moved { get; set; } = true;
         static float Width => (Lon1 - Lon0) * Squeeze;
         static float Depth => Lat1 - Lat0;
 
-        // Every point of land belongs to the realm of its nearest holding. Each realm is edged with
-        // a dark line and a band of its colour that fades inland; unruled land carries no colour.
-        public RealmTerrain(Realm[] realms, (float lon, float lat, int realm)[] holdings)
+        // Every point of land belongs to the region of its nearest town. Regions are edged with a thin line; each country is edged
+        // with a heavier line in its own colour and a band of its tint that fades inland. Unruled land carries no colour.
+        public RealmTerrain(Realm[] realms, Region[] regions, int[] owners)
         {
+            this.realms = realms; this.regions = regions;
             var data = Resources.Load<TextAsset>("KhorasanRelief").bytes;
             w = BitConverter.ToInt32(data, 0); h = BitConverter.ToInt32(data, 4);
             metres = new short[w * h];
@@ -60,7 +64,16 @@ namespace WarsOfTheNomads
             }
             mesh = new Mesh { name = "Regional relief", indexFormat = IndexFormat.UInt32 };
             mesh.SetVertices(vertices); mesh.SetNormals(normals); mesh.SetUVs(0, uvs); mesh.SetTriangles(triangles, 0); mesh.RecalculateBounds();
-            albedo = Compose(Resources.Load<Texture2D>("KhorasanGround"), realms, holdings);
+            ground = Resources.Load<Texture2D>("KhorasanGround");
+            if (regions.Length > MaxHoldings || realms.Length > MaxRealms) throw new InvalidOperationException("Too many regions or realms for RealmCompose.");
+            compose = new Material(Resources.Load<Shader>("RealmCompose"));
+            var tints = new Vector4[MaxRealms]; var edges = new Vector4[MaxRealms];
+            for (int n = 0; n < realms.Length; n++) { Color32 t = realms[n].Tint, e = realms[n].Edge; tints[n] = new Vector4(t.r / 255f, t.g / 255f, t.b / 255f, 1); edges[n] = new Vector4(e.r / 255f, e.g / 255f, e.b / 255f, 1); }
+            compose.SetVectorArray("_Tints", tints); compose.SetVectorArray("_Edges", edges); compose.SetFloat("_Count", regions.Length); compose.SetVector("_World", new Vector4(Width, Depth, 0, 0));
+            albedo = new RenderTexture(ground.width, ground.height, 0, RenderTextureFormat.ARGB32)
+            { useMipMap = true, autoGenerateMips = false, filterMode = FilterMode.Trilinear, anisoLevel = 4, wrapMode = TextureWrapMode.Clamp, name = "Regional ground" };
+            albedo.Create();
+            SetOwners(owners);
             paint = new Material(Resources.Load<Shader>("RealmRelief")) { mainTexture = albedo };
             world.AddComponent<MeshFilter>().sharedMesh = mesh;
             world.AddComponent<MeshRenderer>().sharedMaterial = paint;
@@ -78,24 +91,16 @@ namespace WarsOfTheNomads
             focus = Place(57.5f, 37.5f); focus.y = 0; Pose();
         }
 
-        // Paints realm tints and border lines over the baked ground in one GPU pass, then keeps mips so the tilted view stays smooth.
-        static RenderTexture Compose(Texture ground, Realm[] realms, (float lon, float lat, int realm)[] holdings)
+        // Paints tints and borders over the baked ground in one GPU pass, then keeps mips so the tilted view stays smooth.
+        // Cheap enough to run again whenever a region changes hands. Owners are realm indices, one per region.
+        public void SetOwners(int[] owners)
         {
-            if (holdings.Length > MaxHoldings || realms.Length > MaxRealms) throw new InvalidOperationException("Too many holdings or realms for RealmCompose.");
-            var spots = new Vector4[MaxHoldings]; var tints = new Vector4[MaxRealms];
-            for (int n = 0; n < holdings.Length; n++)
-                spots[n] = new Vector4((holdings[n].lon - Lon0) * Squeeze, holdings[n].lat - Lat0, realms[holdings[n].realm].Claimed ? holdings[n].realm : -1, 0);
-            for (int n = 0; n < realms.Length; n++) { Color32 t = realms[n].Tint; tints[n] = new Vector4(t.r / 255f, t.g / 255f, t.b / 255f, 1); }
-            var pass = new Material(Resources.Load<Shader>("RealmCompose"));
-            pass.SetVectorArray("_Spots", spots); pass.SetVectorArray("_Tints", tints);
-            pass.SetFloat("_Count", holdings.Length); pass.SetVector("_World", new Vector4(Width, Depth, 0, 0));
-            var target = new RenderTexture(ground.width, ground.height, 0, RenderTextureFormat.ARGB32)
-            { useMipMap = true, autoGenerateMips = false, filterMode = FilterMode.Trilinear, anisoLevel = 4, wrapMode = TextureWrapMode.Clamp, name = "Regional ground" };
-            target.Create();
-            Graphics.Blit(ground, target, pass);
-            target.GenerateMips();
-            UnityEngine.Object.Destroy(pass);
-            return target;
+            var spots = new Vector4[MaxHoldings];
+            for (int n = 0; n < regions.Length; n++)
+                spots[n] = new Vector4((regions[n].Lon - Lon0) * Squeeze, regions[n].Lat - Lat0, realms[owners[n]].Claimed ? owners[n] : -1, 0);
+            compose.SetVectorArray("_Spots", spots);
+            Graphics.Blit(ground, albedo, compose);
+            albedo.GenerateMips();
         }
 
         float Land(int i, int j) { short m = metres[Mathf.Clamp(j, 0, h - 1) * w + Mathf.Clamp(i, 0, w - 1)]; return m == Water ? 0 : m; }
@@ -133,6 +138,6 @@ namespace WarsOfTheNomads
         }
         public void Show() { world.SetActive(true); Pose(); }
         public void Hide() => world.SetActive(false);
-        public void Dispose() { UnityEngine.Object.Destroy(mesh); UnityEngine.Object.Destroy(woods); UnityEngine.Object.Destroy(mat); UnityEngine.Object.Destroy(paint); albedo.Release(); UnityEngine.Object.Destroy(albedo); UnityEngine.Object.Destroy(world); }
+        public void Dispose() { UnityEngine.Object.Destroy(mesh); UnityEngine.Object.Destroy(woods); UnityEngine.Object.Destroy(mat); UnityEngine.Object.Destroy(paint); UnityEngine.Object.Destroy(compose); albedo.Release(); UnityEngine.Object.Destroy(albedo); UnityEngine.Object.Destroy(world); }
     }
 }
