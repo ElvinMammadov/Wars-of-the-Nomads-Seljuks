@@ -5,3 +5,11 @@
 .atlas-treasury { color:#fee0a1; margin-left:12px; padding:4px 8px; background-color:#243b33; font-size:16px; -unity-font-style:bold; }
 
 .atlas .atlas-minor { min-width:44px; min-height:34px; scale:.72 .72; }
+
+.atlas-leader {position:absolute;translate:-50% -100%;padding:0 6px;border-radius:9px;background-color:rgba(74,42,36,.94);border-width:1px;border-color:#d9bb74;color:#fbe6b0;font-size:12px;-unity-font-style:bold;}
+.atlas-leader-active {background-color:rgba(122,48,38,.97);border-color:#fff2cf;}
+.atlas-leader-hit {position:absolute;background-color:rgba(0,0,0,0);}
+.leader-card {position:absolute;right:10px;top:72px;bottom:10px;width:300px;padding:10px 14px;border-radius:8px;background-color:rgba(25,61,59,.96);border-width:1px;border-color:#d9bb74;}
+.leader-card Button {min-height:40px;margin:2px 0;}
+.leader-facts {flex-grow:1;margin:6px 0;}
+.leader-fact-text {font-size:13px;white-space:normal;color:#fff0d7;margin:0;padding:0;}

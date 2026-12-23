@@ -22,6 +22,7 @@ namespace WarsOfTheNomads
         // How far the camera stands off: pins use it to decide how much to show.
         public float Distance => distance;
         public bool Moved { get; set; } = true;
+        public Transform World => world.transform;
         static float Width => (Lon1 - Lon0) * Squeeze;
         static float Depth => Lat1 - Lat0;
 
@@ -125,6 +126,8 @@ namespace WarsOfTheNomads
             return ray.GetPoint((.15f - ray.origin.y) / ray.direction.y);
         }
         public void Pan(VisualElement e, Vector2 from, Vector2 to) { focus += Ground(e, from) - Ground(e, to); Pose(); }
+        // Centre the view on a point at a given camera distance.
+        public void Focus(Vector3 point, float from) { distance = Mathf.Clamp(from, Near, Far); focus = new Vector3(point.x, 0, point.z); Pose(); }
         public void Zoom(float factor) { distance = Mathf.Clamp(distance * factor, Near, Far); Pose(); }
         void Pose()
         {

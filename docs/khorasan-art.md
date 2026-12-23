@@ -28,3 +28,12 @@ The regional map's terrain is real elevation, not drawn. `Tools/build_relief.py`
 Realm tints and border lines are not baked. At load, `RealmTerrain.cs` paints them over the ground in one GPU pass (`RealmCompose.shader`) from the holdings in `Realms1035.cs`, so the borders stay sharp pixel by pixel. Run `python3 Tools/build_relief.py` to rebuild; it needs Python 3 with numpy and network access for the first run (tiles are cached in `/tmp/relief-tiles`). Cells that read as dense green get small tree markers; these mark woodland in general, not surveyed forest.
 
 The relief and the colours are modern: today's irrigation, reservoirs and dried lakes are in the image. Shorelines, rivers and the Caspian's level differed in the 11th century, and the map does not show them. City markers use the modern coordinates of the medieval sites. The camp's pasture, meadow and market are game places set near Nasa, not located sites. Realm borders and their sources are described in [realms-1035.md](realms-1035.md).
+
+## Settlement models on the regional map
+
+`Tools/blender/settlement.py` builds three static, vertex-coloured models into `Assets/WarsOfTheNomads/Art/Resources/Settlements/`: **City** (about 5,400 triangles), **Town** (about 750) and **Camp** (about 1,600). `MapSettlements.cs` stands one on the relief at each pin; the pin stays on top as the caption and tap target.
+
+- **City:** a walled enclosure with crenellated round corner towers, a gate in the south wall, a citadel at the back, a domed mosque with a minaret, flat-roofed houses and a few cypresses. Major sites get it; the rest get a Town, which is houses, a small mosque and a garden wall.
+- **Camp:** felt yurts with their doors to the south, a tether line with horses, a fire and a flock.
+- **Limits:** these are general medieval Khorasan types, not any one site, and no city is modelled from its own plan. A site's name only varies its width and turn. The turquoise dome, the mud-brick colours and the felt-and-red-belt yurts are artistic choices. Every major city currently shows the same layout.
+- **Performance:** not measured on a device. Zoom in the simulator responded with a delay of a few seconds once the models were added; a lower-detail city for far zoom is the likely first fix.

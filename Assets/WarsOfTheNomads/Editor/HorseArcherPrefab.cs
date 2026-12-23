@@ -11,7 +11,10 @@ namespace WarsOfTheNomads.EditorTools
         const string Model = "Assets/WarsOfTheNomads/Art/Units/HorseArcher.fbx", Controller = "Assets/WarsOfTheNomads/Art/Units/HorseArcher.controller", Prefab = "Assets/WarsOfTheNomads/Art/Resources/HorseArcher.prefab";
 
         [MenuItem("Wars of the Nomads/Rebuild horse archer prefab")]
-        public static void Build()
+        public static void Build() => Build(Model, Controller, Prefab);
+
+        // Shared with CommanderPrefab: sets looping clips, an Idle-first controller and a Resources prefab for one exported model.
+        internal static void Build(string Model, string Controller, string Prefab)
         {
             var importer = (ModelImporter)AssetImporter.GetAtPath(Model);
             var clips = importer.defaultClipAnimations;
